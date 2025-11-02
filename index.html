@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guida Esame - Ambiente Virtualizzato con Hyper-V</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav id="sidebar">
+        <div class="nav-header">
+            <h2>Guida Esame</h2>
+            <input type="text" id="searchBox" placeholder="Cerca...">
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#sommario">Sommario</a></li>
+            <li><a href="#sezione1">1. Prerequisiti e Hyper-V</a>
+                <ul>
+                    <li><a href="#s1-1">1.1 Prerequisiti</a></li>
+                    <li><a href="#s1-2">1.2 Abilitazione Hyper-V</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione2">2. Macchine Virtuali</a>
+                <ul>
+                    <li><a href="#s2-1">2.1 Virtual Switch</a></li>
+                    <li><a href="#s2-2">2.2 Creazione VM</a></li>
+                    <li><a href="#s2-3">2.3 TPM per Windows 11</a></li>
+                    <li><a href="#s2-4">2.4 Installazione OS</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione3">3. Firewall</a>
+                <ul>
+                    <li><a href="#s3-1">3.1 Abilitazione ICMP</a></li>
+                    <li><a href="#s3-2">3.2 Regole Personalizzate</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione4">4. Nmap</a>
+                <ul>
+                    <li><a href="#s4-1">4.1 IP Statici</a></li>
+                    <li><a href="#s4-2">4.2 Installazione Nmap</a></li>
+                    <li><a href="#s4-3">4.3 Scansione di Rete</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione5">5. Active Directory</a>
+                <ul>
+                    <li><a href="#s5-1">5.1 Installazione AD DS</a></li>
+                    <li><a href="#s5-2">5.2 Promozione DC</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione6">6. Domain Join</a>
+                <ul>
+                    <li><a href="#s6-1">6.1 Verifica DNS</a></li>
+                    <li><a href="#s6-2">6.2 Aggiunta al Dominio</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione7">7. Criteri di Gruppo (GPO)</a>
+                <ul>
+                    <li><a href="#s7-1">7.1 Creazione GPO</a></li>
+                    <li><a href="#s7-2">7.2 Modifica GPO</a></li>
+                    <li><a href="#s7-3">7.3 Collegamento GPO</a></li>
+                    <li><a href="#s7-4">7.4 Applicazione Forzata</a></li>
+                </ul>
+            </li>
+            <li><a href="#sezione8">8. IIS e HTTPS</a>
+                <ul>
+                    <li><a href="#s8-1">8.1 Installazione IIS</a></li>
+                    <li><a href="#s8-2">8.2 Certificato SSL</a></li>
+                    <li><a href="#s8-3">8.3 Binding HTTPS</a></li>
+                </ul>
+            </li>
+        </ul>
+        <div class="quick-links">
+            <h3>Quick Reference</h3>
+            <div class="quick-link-item" data-target="#s4-1">Configurazione IP</div>
+            <div class="quick-link-item" data-target="#s5-2">Nome Dominio</div>
+            <div class="quick-link-item" data-target="#s3-1">Comandi Firewall</div>
+            <div class="quick-link-item" data-target="#s7-4">gpupdate</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="content">
+        <!-- Sommario -->
+        <section id="sommario" class="content-section">
+            <h1>Sommario Esecutivo</h1>
+            <div class="summary-box">
+                <p>Questo documento fornisce una procedura completa per la creazione di un ambiente di laboratorio virtualizzato utilizzando <strong>Microsoft Hyper-V</strong>.</p>
+                <h3>Argomenti Trattati:</h3>
+                <ul>
+                    <li>Installazione e configurazione di <span class="ref-link" data-target="#sezione2">macchine virtuali (VM)</span> Windows 11 e Windows Server</li>
+                    <li>Impostazione delle <span class="ref-link" data-target="#sezione3">regole firewall</span></li>
+                    <li>Installazione e utilizzo di <span class="ref-link" data-target="#sezione4">Nmap</span> per la scansione di rete</li>
+                    <li>Configurazione di <span class="ref-link" data-target="#sezione5">Active Directory Domain Services (AD DS)</span></li>
+                    <li>Aggiunta di un <span class="ref-link" data-target="#sezione6">client al dominio</span></li>
+                    <li>Creazione di <span class="ref-link" data-target="#sezione7">Criteri di gruppo (GPO)</span></li>
+                    <li>Installazione di <span class="ref-link" data-target="#sezione8">Internet Information Services (IIS)</span> con certificato SSL</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Sezione 1 -->
+        <section id="sezione1" class="content-section">
+            <h1>Sezione 1: Prerequisiti e Abilitazione di Hyper-V</h1>
+
+            <div id="s1-1" class="subsection">
+                <h2>1.1 Prerequisiti</h2>
+                <div class="info-box">
+                    <h4>Prima di iniziare, sono necessari i seguenti componenti:</h4>
+                    <ul>
+                        <li><strong>Computer host</strong> con sistema operativo <strong>Windows 10/11 Pro, Enterprise o Education</strong>
+                            <div class="note">Hyper-V non è disponibile nelle edizioni Home</div>
+                        </li>
+                        <li><strong>Risorse hardware</strong> adeguate
+                            <ul>
+                                <li>Minimo 16 GB di RAM</li>
+                                <li>Unità SSD consigliata</li>
+                            </ul>
+                        </li>
+                        <li><strong>File immagine ISO</strong> per Windows 11 e Windows Server (es. Server 2022)
+                            <div class="note">Le versioni di valutazione sono disponibili tramite il Microsoft Evaluation Center</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="s1-2" class="subsection">
+                <h2>1.2 Abilitazione del Ruolo Hyper-V</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Aprire il <strong>Pannello di controllo</strong></li>
+                        <li>Navigare in <code>Programmi > Programmi e funzionalità</code></li>
+                        <li>Selezionare <strong>Attivazione o disattivazione delle funzionalità di Windows</strong> dal menu a sinistra</li>
+                        <li>Attivare la casella di controllo <strong>Hyper-V</strong>
+                            <div class="note">Assicurarsi che tutti i componenti figlio siano selezionati</div>
+                        </li>
+                        <li>Fare clic su <strong>OK</strong> e riavviare il sistema host quando richiesto</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 2 -->
+        <section id="sezione2" class="content-section">
+            <h1>Sezione 2: Creazione e Configurazione delle Macchine Virtuali</h1>
+
+            <div id="s2-1" class="subsection">
+                <h2>2.1 Configurazione del Commutatore Virtuale (Virtual Switch)</h2>
+                <div class="info-box">
+                    <p>Per consentire la comunicazione tra le VM e l'host, è necessario un commutatore virtuale.</p>
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>Avviare <strong>Hyper-V Manager</strong></li>
+                        <li>Nel pannello <strong>Azioni</strong> (destra), selezionare <strong>Gestione commutatori virtuali...</strong></li>
+                        <li>Selezionare <strong>Interno</strong> e fare clic su <strong>Crea commutatore virtuale</strong></li>
+                        <li>Assegnare un nome descrittivo (es. "LabSwitch_Internal") e fare clic su <strong>OK</strong></li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Riferimenti correlati:</strong>
+                    <span class="ref-link" data-target="#s2-2">Creazione VM utilizza questo switch</span> •
+                    <span class="ref-link" data-target="#s4-1">Configurazione IP richiede questo switch</span>
+                </div>
+            </div>
+
+            <div id="s2-2" class="subsection">
+                <h2>2.2 Creazione delle Macchine Virtuali</h2>
+                <div class="warning-box">
+                    Questa procedura deve essere eseguita per entrambe le VM (Windows Server e Windows 11)
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>In <strong>Hyper-V Manager</strong>, selezionare <code>Nuovo > Macchina virtuale...</code> dal pannello Azioni</li>
+                        <li><strong>Nome:</strong> Assegnare un nome
+                            <ul>
+                                <li>"DC01" per il server</li>
+                                <li>"W11-Client01" per il client</li>
+                            </ul>
+                        </li>
+                        <li><strong>Generazione:</strong> Selezionare <strong>Generazione 2</strong>
+                            <div class="note">Obbligatoria per Windows 11 e consigliata per Windows Server 2022</div>
+                        </li>
+                        <li><strong>Memoria:</strong> Assegnare un minimo di 4096 MB (consigliato 8192 MB per il server)</li>
+                        <li><strong>Rete:</strong> Connettere la VM al <span class="ref-link" data-target="#s2-1">"LabSwitch_Internal"</span> creato in precedenza</li>
+                        <li><strong>Disco rigido virtuale:</strong> Creare un nuovo VHDX e allocare spazio adeguato (es. 80-120 GB)</li>
+                        <li><strong>Opzioni di installazione:</strong> Selezionare <em>Installa un sistema operativo da un file di immagine di avvio</em> e specificare il percorso del file ISO corrispondente</li>
+                        <li>Fare clic su <strong>Fine</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s2-3" class="subsection">
+                <h2>2.3 Requisiti Specifici per Windows 11 (TPM)</h2>
+                <div class="info-box">
+                    <p>Windows 11 richiede un <strong>Trusted Platform Module (TPM)</strong> virtuale.</p>
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>In <strong>Hyper-V Manager</strong>, fare clic con il pulsante destro del mouse sulla VM "W11-Client01"</li>
+                        <li>Selezionare <strong>Impostazioni...</strong></li>
+                        <li>Navigare alla sezione <strong>Sicurezza</strong></li>
+                        <li>Abilitare la casella di controllo <strong>Abilita Trusted Platform Module</strong></li>
+                        <li>Fare clic su <strong>OK</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s2-4" class="subsection">
+                <h2>2.4 Installazione dei Sistemi Operativi</h2>
+                <div class="info-box">
+                    <p>Avviare entrambe le VM e procedere con l'installazione standard di Windows.</p>
+                    <div class="warning-box">
+                        Per Windows Server, assicurarsi di selezionare l'opzione <strong>Desktop Experience (GUI)</strong>
+                    </div>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prossimi passi:</strong>
+                    <span class="ref-link" data-target="#sezione3">Configurazione Firewall</span> •
+                    <span class="ref-link" data-target="#s4-1">Configurazione IP Statici</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 3 -->
+        <section id="sezione3" class="content-section">
+            <h1>Sezione 3: Configurazione del Firewall di Windows Defender</h1>
+            <div class="info-box">
+                Le regole del firewall sono essenziali per gestire il traffico di rete.
+            </div>
+
+            <div id="s3-1" class="subsection">
+                <h2>3.1 Abilitazione di ICMP (Ping)</h2>
+                <div class="info-box">
+                    Per consentire i test di connettività tramite ping, abilitare le regole ICMP su entrambe le VM.
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>Aprire <strong>Windows Defender Firewall con sicurezza avanzata</strong>
+                            <div class="command">Esegui: <code>wf.msc</code></div>
+                        </li>
+                        <li>Nel pannello di sinistra, selezionare <strong>Regole di connessione in ingresso</strong></li>
+                        <li>Individuare la regola <strong>Condivisione file e stampanti (Richiesta echo - ICMPv4-In)</strong></li>
+                        <li>Fare clic con il pulsante destro del mouse sulla regola e selezionare <strong>Abilita regola</strong></li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Utilizzo:</strong>
+                    <span class="ref-link" data-target="#s4-3">Test di connettività con Nmap</span> •
+                    <span class="ref-link" data-target="#s6-1">Verifica connettività DNS</span>
+                </div>
+            </div>
+
+            <div id="s3-2" class="subsection">
+                <h2>3.2 Creazione di una Regola Personalizzata</h2>
+                <div class="example-box">
+                    <strong>Esempio:</strong> Apertura Porta TCP 8080
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>In <strong>Regole di connessione in ingresso</strong>, selezionare <strong>Nuova regola...</strong> dal pannello Azioni</li>
+                        <li><strong>Tipo di regola:</strong> Selezionare <strong>Porta</strong></li>
+                        <li><strong>Protocollo e porte:</strong> Selezionare <strong>TCP</strong> e <strong>Porte locali specifiche</strong>. Immettere <code>8080</code></li>
+                        <li><strong>Azione:</strong> Selezionare <strong>Consenti la connessione</strong></li>
+                        <li><strong>Profilo:</strong> Applicare la regola ai profili appropriati
+                            <div class="note">Per un lab, si possono selezionare tutti: Dominio, Privato, Pubblico</div>
+                        </li>
+                        <li><strong>Nome:</strong> Assegnare un nome descrittivo (es. "Allow Inbound TCP 8080")</li>
+                        <li>Fare clic su <strong>Fine</strong></li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Applicare la stessa logica per:</strong>
+                    <span class="ref-link" data-target="#s8-3">Porta HTTPS 443</span> •
+                    <span class="ref-link" data-target="#s5-1">Porte Active Directory</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 4 -->
+        <section id="sezione4" class="content-section">
+            <h1>Sezione 4: Scansione di Rete con Nmap (VM Client)</h1>
+
+            <div id="s4-1" class="subsection">
+                <h2>4.1 Configurazione degli Indirizzi IP Statici</h2>
+                <div class="info-box">
+                    Per un ambiente di laboratorio stabile, si raccomandano indirizzi IP statici.
+                </div>
+
+                <div class="config-grid">
+                    <div class="config-card">
+                        <h3>VM DC01 (Server)</h3>
+                        <div class="config-content">
+                            <p><strong>Comando:</strong> Aprire <code>ncpa.cpl</code></p>
+                            <table class="config-table">
+                                <tr>
+                                    <td><strong>Indirizzo IP:</strong></td>
+                                    <td><code>192.168.100.10</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Subnet mask:</strong></td>
+                                    <td><code>255.255.255.0</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>DNS preferito:</strong></td>
+                                    <td><code>127.0.0.1</code></td>
+                                </tr>
+                            </table>
+                            <div class="note">DNS impostato su 127.0.0.1 poiché diventerà un <span class="ref-link" data-target="#s5-1">server DNS</span></div>
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <h3>VM W11-Client01 (Client)</h3>
+                        <div class="config-content">
+                            <p><strong>Comando:</strong> Aprire <code>ncpa.cpl</code></p>
+                            <table class="config-table">
+                                <tr>
+                                    <td><strong>Indirizzo IP:</strong></td>
+                                    <td><code>192.168.100.11</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Subnet mask:</strong></td>
+                                    <td><code>255.255.255.0</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>DNS preferito:</strong></td>
+                                    <td><code>192.168.100.10</code></td>
+                                </tr>
+                            </table>
+                            <div class="note">Puntare al <span class="ref-link" data-target="#s5-1">futuro server DNS</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prerequisito per:</strong>
+                    <span class="ref-link" data-target="#s4-3">Scansione Nmap</span> •
+                    <span class="ref-link" data-target="#s6-1">Domain Join</span> •
+                    <span class="ref-link" data-target="#s5-2">Configurazione AD DS</span>
+                </div>
+            </div>
+
+            <div id="s4-2" class="subsection">
+                <h2>4.2 Installazione di Nmap</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Sulla VM W11-Client01, accedere a <a href="https://nmap.org" target="_blank">nmap.org</a></li>
+                        <li>Scaricare l'eseguibile di installazione per Windows</li>
+                        <li>Eseguire il programma di installazione, accettando le impostazioni predefinite
+                            <div class="warning-box">Assicurarsi di includere <strong>Npcap</strong> durante l'installazione per la cattura dei pacchetti</div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s4-3" class="subsection">
+                <h2>4.3 Esecuzione di una Scansione di Rete</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Aprire il <strong>Prompt dei comandi</strong> (<code>cmd.exe</code>) o <strong>PowerShell</strong> sulla VM W11-Client01</li>
+                        <li>Eseguire una scansione di base per l'identificazione dei servizi sull'IP del server:
+                            <div class="command-box">
+                                <code>nmap -sV 192.168.100.10</code>
+                                <div class="command-explanation">
+                                    <strong>-sV:</strong> Abilita il rilevamento della versione dei servizi in esecuzione sulle porte aperte
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prerequisiti:</strong>
+                    <span class="ref-link" data-target="#s4-1">IP Statici configurati</span> •
+                    <span class="ref-link" data-target="#s3-1">Firewall ICMP abilitato</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 5 -->
+        <section id="sezione5" class="content-section">
+            <h1>Sezione 5: Configurazione di Active Directory Domain Services (AD DS)</h1>
+            <div class="info-box">
+                Questa procedura promuove la VM "DC01" a <strong>Controller di Dominio</strong>.
+            </div>
+
+            <div id="s5-1" class="subsection">
+                <h2>5.1 Installazione del Ruolo AD DS e DNS</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Sulla VM DC01, avviare <strong>Server Manager</strong></li>
+                        <li>Selezionare <code>Aggiungi ruoli e funzionalità</code> dal menu <strong>Gestisci</strong></li>
+                        <li>Procedere nella procedura guidata fino alla sezione <strong>Ruoli del server</strong></li>
+                        <li>Selezionare <strong>Servizi di dominio Active Directory</strong></li>
+                        <li>Accettare l'aggiunta delle funzionalità richieste
+                            <div class="note">Includeranno il ruolo <strong>Server DNS</strong></div>
+                        </li>
+                        <li>Completare la procedura guidata e fare clic su <strong>Installa</strong></li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prerequisiti:</strong>
+                    <span class="ref-link" data-target="#s4-1">IP statico configurato (192.168.100.10)</span> •
+                    <span class="ref-link" data-target="#s2-4">Windows Server installato</span>
+                </div>
+            </div>
+
+            <div id="s5-2" class="subsection">
+                <h2>5.2 Promozione a Controller di Dominio</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Al termine dell'installazione, in <strong>Server Manager</strong>, fare clic sull'icona di notifica (bandierina)</li>
+                        <li>Selezionare <strong>Promuovi questo server a controller di dominio</strong></li>
+                        <li>Nella procedura guidata di configurazione:
+                            <div class="config-details">
+                                <h4>Configurazione distribuzione:</h4>
+                                <ul>
+                                    <li>Selezionare <strong>Aggiungi una nuova foresta</strong></li>
+                                    <li><strong>Nome dominio radice:</strong> Specificare un nome FQDN per il dominio
+                                        <div class="example-box">Esempio: <code>corp.local</code></div>
+                                    </li>
+                                </ul>
+
+                                <h4>Opzioni controller di dominio:</h4>
+                                <ul>
+                                    <li>Mantenere i livelli funzionali predefiniti</li>
+                                    <li>Inserire una password per la modalità di ripristino <strong>DSRM</strong></li>
+                                </ul>
+
+                                <h4>Opzioni DNS:</h4>
+                                <ul>
+                                    <li>Ignorare l'avviso relativo alla delega DNS</li>
+                                </ul>
+
+                                <h4>Opzioni aggiuntive:</h4>
+                                <ul>
+                                    <li>Verificare il nome di dominio NetBIOS
+                                        <div class="example-box">Esempio: <code>CORP</code></div>
+                                    </li>
+                                </ul>
+
+                                <h4>Percorsi:</h4>
+                                <ul>
+                                    <li>Mantenere i percorsi predefiniti per i database <strong>SYSVOL</strong> e <strong>NTDS</strong></li>
+                                </ul>
+
+                                <h4>Verifica dei prerequisiti:</h4>
+                                <ul>
+                                    <li>Eseguire il controllo</li>
+                                    <li class="note">È normale ricevere avvisi (warning); procedere se non sono presenti errori critici</li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li>Fare clic su <strong>Installa</strong>
+                            <div class="warning-box">Il server verrà riavviato automaticamente</div>
+                        </li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prossimi passi:</strong>
+                    <span class="ref-link" data-target="#s6-1">Aggiungere client al dominio</span> •
+                    <span class="ref-link" data-target="#s7-1">Creare GPO</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 6 -->
+        <section id="sezione6" class="content-section">
+            <h1>Sezione 6: Aggiunta del Client al Dominio</h1>
+
+            <div id="s6-1" class="subsection">
+                <h2>6.1 Verifica della Connettività e del DNS</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Sulla VM W11-Client01, assicurarsi che il DNS preferito sia impostato sull'IP del DC01
+                            <div class="command-box">
+                                IP: <code>192.168.100.10</code>
+                                <span class="ref-link" data-target="#s4-1">Come specificato nella Sezione 4.1</span>
+                            </div>
+                        </li>
+                        <li>Aprire il <strong>Prompt dei comandi</strong> ed eseguire un test di risoluzione del nome:
+                            <div class="command-box">
+                                <code>nslookup corp.local</code>
+                                <div class="command-explanation">
+                                    Il comando dovrebbe restituire l'indirizzo IP del server DC01 (192.168.100.10)
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prerequisiti:</strong>
+                    <span class="ref-link" data-target="#s5-2">Controller di Dominio configurato</span> •
+                    <span class="ref-link" data-target="#s4-1">DNS configurato su client</span> •
+                    <span class="ref-link" data-target="#s3-1">Firewall configurato</span>
+                </div>
+            </div>
+
+            <div id="s6-2" class="subsection">
+                <h2>6.2 Processo di Aggiunta al Dominio (Domain Join)</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Sulla VM W11-Client01, accedere a <code>Impostazioni > Sistema > Informazioni sul sistema</code></li>
+                        <li>Selezionare <strong>Dominio o gruppo di lavoro</strong></li>
+                        <li>Nella finestra <strong>Proprietà del sistema</strong>, fare clic su <strong>Cambia...</strong></li>
+                        <li>In "Membro di", selezionare <strong>Dominio</strong> e inserire il nome del dominio
+                            <div class="example-box">Esempio: <code>corp.local</code></div>
+                        </li>
+                        <li>Fare clic su <strong>OK</strong></li>
+                        <li>Quando richiesto, inserire le credenziali di un amministratore del dominio
+                            <div class="command-box">
+                                Username: <code>CORP\Administrator</code><br>
+                                Password: <em>(la password dell'amministratore)</em>
+                            </div>
+                        </li>
+                        <li>Dopo aver ricevuto il messaggio di benvenuto, riavviare la macchina client</li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prossimi passi:</strong>
+                    <span class="ref-link" data-target="#s7-1">Applicare GPO al client</span> •
+                    <span class="ref-link" data-target="#s7-4">Testare aggiornamento GPO</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 7 -->
+        <section id="sezione7" class="content-section">
+            <h1>Sezione 7: Gestione dei Criteri di Gruppo (GPO)</h1>
+            <div class="info-box">
+                I Criteri di gruppo consentono la gestione centralizzata delle configurazioni.
+            </div>
+
+            <div id="s7-1" class="subsection">
+                <h2>7.1 Creazione di un Oggetto Criteri di Gruppo (GPO)</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Sulla VM DC01, aprire <strong>Gestione Criteri di gruppo</strong>
+                            <div class="command">Esegui: <code>gpmc.msc</code> da Server Manager > Strumenti</div>
+                        </li>
+                        <li>Espandere la foresta e il dominio
+                            <div class="example-box">Esempio: <code>corp.local</code></div>
+                        </li>
+                        <li>Fare clic con il pulsante destro del mouse su <strong>Oggetti Criteri di gruppo</strong></li>
+                        <li>Selezionare <strong>Nuovo</strong></li>
+                        <li>Assegnare un nome all'oggetto GPO
+                            <div class="example-box">Esempio: <code>GPO_Baseline_Settings</code></div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s7-2" class="subsection">
+                <h2>7.2 Modifica del GPO</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Fare clic con il pulsante destro del mouse sul GPO appena creato</li>
+                        <li>Selezionare <strong>Modifica...</strong></li>
+                        <li>Si aprirà l'<strong>Editor Gestione Criteri di gruppo</strong></li>
+                    </ol>
+                </div>
+
+                <div class="example-box">
+                    <h4>Esempio di configurazione: Disabilitare l'accesso al Pannello di controllo</h4>
+                    <div class="steps">
+                        <ol>
+                            <li>Navigare in:<br>
+                                <code>Configurazione utente > Criteri > Modelli amministrativi > Pannello di controllo</code>
+                            </li>
+                            <li>Fare doppio clic sull'impostazione:<br>
+                                <strong>Impedisci l'accesso a Pannello di controllo e a Impostazioni PC</strong>
+                            </li>
+                            <li>Selezionare <strong>Attivato</strong></li>
+                            <li>Fare clic su <strong>OK</strong></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div id="s7-3" class="subsection">
+                <h2>7.3 Collegamento del GPO</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Nella console <strong>Gestione Criteri di gruppo</strong>, determinare a quale livello applicare il criterio
+                            <div class="note">All'intero dominio o a un'Unità Organizzativa (OU) specifica</div>
+                        </li>
+                        <li>Fare clic con il pulsante destro del mouse sul contenitore desiderato
+                            <div class="example-box">Esempio: il dominio <code>corp.local</code></div>
+                        </li>
+                        <li>Selezionare <strong>Collega un oggetto Criteri di gruppo esistente...</strong></li>
+                        <li>Selezionare "GPO_Baseline_Settings" dall'elenco</li>
+                        <li>Fare clic su <strong>OK</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s7-4" class="subsection">
+                <h2>7.4 Applicazione Forzata del GPO</h2>
+                <div class="info-box">
+                    Per applicare immediatamente le impostazioni sul client senza attendere il ciclo di aggiornamento standard
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>Accedere alla VM W11-Client01</li>
+                        <li>Aprire il <strong>Prompt dei comandi</strong> ed eseguire:
+                            <div class="command-box">
+                                <code>gpupdate /force</code>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+                <div class="cross-ref">
+                    <strong>Prerequisiti:</strong>
+                    <span class="ref-link" data-target="#s6-2">Client aggiunto al dominio</span> •
+                    <span class="ref-link" data-target="#s7-3">GPO collegato</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 8 -->
+        <section id="sezione8" class="content-section">
+            <h1>Sezione 8: Installazione di IIS e Configurazione HTTPS</h1>
+
+            <div id="s8-1" class="subsection">
+                <h2>8.1 Installazione del Ruolo Server Web (IIS)</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Sulla VM DC01, utilizzare <code>Server Manager > Aggiungi ruoli e funzionalità</code></li>
+                        <li>Nella sezione <strong>Ruoli del server</strong>, selezionare <strong>Server Web (IIS)</strong></li>
+                        <li>Accettare le funzionalità aggiuntive richieste</li>
+                        <li>Completare la procedura guidata e fare clic su <strong>Installa</strong></li>
+                        <li>Verificare l'installazione aprendo un browser e navigando su:
+                            <div class="command-box">
+                                <code>http://localhost</code>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s8-2" class="subsection">
+                <h2>8.2 Creazione di un Certificato SSL Autofirmato</h2>
+                <div class="info-box">
+                    Per scopi di test di laboratorio, verrà utilizzato un certificato autofirmato.
+                </div>
+                <div class="steps">
+                    <ol>
+                        <li>In <strong>Server Manager</strong>, accedere a <code>Strumenti > Gestione Internet Information Services (IIS)</code></li>
+                        <li>Nel pannello <strong>Connessioni</strong>, selezionare il nome del server</li>
+                        <li>Nel pannello centrale, fare doppio clic su <strong>Certificati server</strong></li>
+                        <li>Nel pannello <strong>Azioni</strong> (destra), selezionare <strong>Crea certificato autofirmato...</strong></li>
+                        <li>Specificare un nome descrittivo
+                            <div class="example-box">Esempio: <code>IIS_Lab_Cert</code></div>
+                        </li>
+                        <li>Fare clic su <strong>OK</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="s8-3" class="subsection">
+                <h2>8.3 Configurazione del Binding HTTPS</h2>
+                <div class="steps">
+                    <ol>
+                        <li>Nel pannello <strong>Connessioni</strong>, espandere <strong>Siti</strong></li>
+                        <li>Selezionare <strong>Default Web Site</strong></li>
+                        <li>Nel pannello <strong>Azioni</strong>, fare clic su <strong>Binding...</strong></li>
+                        <li>Fare clic su <strong>Aggiungi...</strong></li>
+                        <li>Configurare il binding:
+                            <table class="config-table">
+                                <tr>
+                                    <td><strong>Tipo:</strong></td>
+                                    <td><code>https</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Porta:</strong></td>
+                                    <td><code>443</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Certificato SSL:</strong></td>
+                                    <td>Selezionare <span class="ref-link" data-target="#s8-2">"IIS_Lab_Cert"</span></td>
+                                </tr>
+                            </table>
+                        </li>
+                        <li>Fare clic su <strong>OK</strong> e <strong>Chiudi</strong></li>
+                    </ol>
+                </div>
+
+                <div class="info-box">
+                    <h4>Accesso al sito:</h4>
+                    <p>Il sito web è ora accessibile tramite:</p>
+                    <ul>
+                        <li><code>https://localhost</code></li>
+                        <li><code>https://dc01.corp.local</code></li>
+                    </ul>
+                    <div class="warning-box">
+                        I browser visualizzeranno un avviso di sicurezza poiché il certificato non è emesso da un'autorità di certificazione (CA) attendibile.
+                    </div>
+                </div>
+
+                <div class="cross-ref">
+                    <strong>Riferimenti correlati:</strong>
+                    <span class="ref-link" data-target="#s3-2">Configurare regola firewall per porta 443</span> •
+                    <span class="ref-link" data-target="#s4-3">Scansione Nmap per verificare porta HTTPS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Back to Top Button -->
+        <button id="backToTop" title="Torna su">↑</button>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
